@@ -8,14 +8,16 @@
 </head><body>
 <header><div><svg viewBox="0 0 36 36" width="36" height="36" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 10 18 2l15 8v16L18 34 3 26Z M3 10l15 8 15-8M18 18v16"/></svg> Signal Cube <small>0.3.0</small></div><button id="lang">English</button></header>
 <main class="signal-deck">
-<div class="heading"><div><h1 data-text="信号小方|Signal Cube"></h1><p data-text="用动作读懂网络变化。选择一种状态，看看角色和信号图标如何回应。|Pick a connection state to see how movements and signal icons tell the story."></p></div><div class="switch"><button id="pilot" data-text="火星小信使|Mars pilot"></button><button id="cat" data-text="像素胖橘|Ginger cat"></button></div></div>
+<div class="heading"><div><h1 data-text="逐帧查看信号变化|Signal replay"></h1><p data-text="两次都是两道弧线，为什么评分差了 22 分？|Two arcs each time. Why did the score drop by 22?"></p></div><div class="switch"><button id="pilot" data-text="火星小信使|Mars pilot"></button><button id="cat" data-text="像素胖橘|Ginger cat"></button></div></div>
 <div class="layout">
 <section class="preview monitor-bay">
-<div class="screen"><div class="edge"><span><i></i> <span data-text="主机模拟回放|HOST SIMULATION"></span></span><span id="frame"></span></div><div class="signal-readout"><span>SIG</span><i></i><i></i><i></i><i></i><i></i><i></i><b id="signalLive">SIM</b></div><canvas width="240" height="240" aria-label="240 × 240 RGB565"></canvas><div class="edge bottom"><span id="view"></span><span>240 × 240 / RGB565</span></div></div>
+<div class="screen"><div class="edge"><span><i></i> <span data-text="主机模拟回放|HOST SIMULATION"></span></span><span id="frame"></span></div><div class="signal-readout"><span>SIG</span><i></i><i></i><i></i><i></i><i></i><b id="signalLive">SIM</b></div><canvas width="240" height="240" aria-label="240 × 240 RGB565"></canvas><b id="captureCue" data-text="开始下载|DOWNLOAD STARTED"></b><div class="edge bottom"><span id="view"></span><span>240 × 240 / RGB565</span></div></div>
 <div class="deck"><div class="timeline"><div id="rail"></div><input type="range" min="0" max="1599" id="scrub" step="1" aria-label="帧 Frame"></div>
 <div class="controls"><button id="play"></button><button id="prev" aria-label="上一帧 Previous frame">❮</button><button id="next" aria-label="下一帧 Next frame">❯</button><output id="time"></output><button id="speed">1×</button><button id="flip" data-text="镜像|Mirror"></button></div></div>
+<div class="hardware-keys" role="group" aria-label="Hardware scene keys"><span data-text="快速切换|SCENE KEYS"></span><button id="keyIdle" data-text="待机|Idle">Idle</button><button id="keySignal" data-text="信号|Signal">Signal</button><button id="keyWave" data-text="挥手|Wave">Wave</button></div>
+
 </section>
-<section class="panel"><div class="row"><strong data-text="模拟信号|Simulated signal"></strong><span class="badge" data-text="演示数据|DEMO DATA"></span></div>
+<section class="panel"><div class="row"><strong data-text="模拟信号|Simulated signal"></strong></div>
 <div id="status"><b id="mood"></b><div id="score"></div></div>
 <p id="hint"></p><div id="chips"></div>
 <div class="row line"><strong data-text="动作与镜头|Motion & camera"></strong><small>25 FPS</small></div>
@@ -30,7 +32,7 @@
 <div class="row"><strong data-text="信号对照|Compare signals"></strong><div class="compareButtons">
 <button id="compareQuality" data-text="同样两道弧线|Two arcs"></button>
 <button id="compareOffline" data-text="都没有弧线|No arcs"></button></div></div>
-<p id="why"></p><div id="compareGrid"></div></section>
+<p id="why"></p><div id="compareGrid"></div><a id="compareFeedback" class="compare-feedback" hidden href="https://shizhen-yi.github.io/shizhen-yi/feedback/?project=P08&amp;lang=en" data-text="反馈这次比较 ↗|Tell us about this comparison ↗"></a></section>
 <section class="ab-compare">
 <div class="row"><strong data-text="A/B 帧收藏对照|A/B frame pins"></strong><div class="ab-actions"><button id="pinA" data-text="锁定 A|Pin A"></button><button id="pinB" data-text="锁定 B|Pin B"></button><button id="clearPins" data-text="清空|Clear"></button></div></div>
 <p id="pinHint" data-text="锁定当前帧（含角色和镜像），再比较原始 RGB565 采样。|Pin the current frame, including character and mirror, then compare raw RGB565 samples."></p>
@@ -41,4 +43,5 @@
 <section class="actions"><div class="row"><strong data-text="动作索引|Motion index"></strong><small id="total"></small></div><div id="clips"></div></section>
 <footer><p data-text="主机逐帧回放 · 图标颜色代表网络质量，弧线数量代表接收强度。蓝色斜杠表示离线。|Host capture · Color indicates connection quality. Arcs show reception. A blue slash means offline."></p><p data-text="没有连接硬件或测量当前网络。相机距离以焦距为单位，投影宽度包括画面以外的模型。|No device or live network is sampled. Distance is in focal lengths. Width includes geometry outside the frame."></p></footer>
 </main>
+<nav class="catalogue"><a href="https://shizhen-yi.github.io/shizhen-yi/" data-text="作品目录|All projects"></a><a href="https://shizhen-yi.github.io/shizhen-yi/feedback/?project=P08" data-text="反馈|Feedback"></a><a href="https://github.com/shizhen-yi/signal-cube">GitHub ↗</a></nav>
 </body></html>

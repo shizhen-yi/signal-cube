@@ -75,6 +75,9 @@ async function compare(){
    };
   }
   grid.replaceChildren(frag);
+  const feedback=$('compareFeedback');
+  feedback.hidden=false;
+  feedback.href='https://shizhen-yi.github.io/shizhen-yi/feedback/?project=P08'+(en?'&lang=en':'');
  }catch{
   if(view===pairTicket)grid.textContent=local('读取对照帧失败|Unable to read these frames');
  }finally{

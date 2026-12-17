@@ -99,12 +99,13 @@ function seek(i){play(false);frame=Math.min(captures[key].trace.length-1,Math.ma
 function button(parent,label,index,go,color){
  const b=document.createElement('button');b.textContent=local(label);b.dataset.value=index;
  if(color)b.style.setProperty('--dot',color);
- b.onclick=go;$(parent).append(b);
+ b.onclick=()=>{go();if(parent==='chips'&&index===0){const screen=document.querySelector('.screen');screen.classList.remove('phosphor');void screen.offsetWidth;screen.classList.add('phosphor')}};$(parent).append(b);
 }
 function setup(){
  document.documentElement.lang=en?'en':'zh-CN';
  document.querySelectorAll('[data-text]').forEach(el=>el.textContent=local(el.dataset.text));
  put('lang',en?'中文':'English');
+ const feedback=$('compareFeedback'); if(feedback)feedback.href='https://shizhen-yi.github.io/shizhen-yi/feedback/?project=P08'+(en?'&lang=en':'');
  for(const k of ['cat','pilot'])$(k).setAttribute('aria-pressed',String(k===key));
  $('flip').setAttribute('aria-pressed',String(flip));
  $('scrub').max=captures[key].trace.length-1;
@@ -138,6 +139,8 @@ $('speed').onclick=()=>{speed=speed===1?.5:speed===.5?.25:1;put('speed',speed+'�
 $('flip').onclick=()=>{flip=!flip;$('flip').setAttribute('aria-pressed',String(flip));render();compare()};
 $('scrub').oninput=e=>seek(+e.target.value);
 $('play').onclick=()=>play(!playing);$('prev').onclick=()=>seek(frame-1);$('next').onclick=()=>seek(frame+1);
+const sceneKeys={keyIdle:0,keySignal:274,keyWave:582};
+for(const [id,index] of Object.entries(sceneKeys))$(id).onclick=()=>seek(index);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)play(false)});
 document.addEventListener('keydown',e=>{
  if(e.target.matches('input,button')||e.metaKey||e.ctrlKey||e.altKey)return;
@@ -154,6 +157,7 @@ function save(type){
  if(type==='json')a.href=URL.createObjectURL(new Blob([JSON.stringify(metadata(k,i,mirror),null,2)+'\n'],{type:'application/json'}));
  else a.href=ctx.canvas.toDataURL('image/png');
  a.click();
+ $('captureCue').classList.add('show');setTimeout(()=>$('captureCue').classList.remove('show'),1600);
  if(type==='json')setTimeout(()=>URL.revokeObjectURL(a.href),15000);
 }
 $('png').onclick=()=>save('png');$('json').onclick=()=>save('json');

@@ -10,7 +10,7 @@ At 7.24 seconds the icon is teal and the score is 77. At 17.60 seconds it turns 
 
 ## Reproduce a frame
 
-1. Choose **No arcs**. A blank icon can mean probing. A blue slash means offline.
+1. Use the **Idle / Signal / Wave** scene keys below the screen to jump to representative frames, then try **No arcs**. A blank icon can mean probing. A blue slash means offline.
 2. Pin one frame to A. Switch to the ginger cat, mirror it and pin B. Both captures appear below the player.
 3. Copy the `SC2-` comparison code. Clear the pins and restore it in the same viewer version. The code holds only character, frame and mirror settings. Decoding re-reads the local pixels.
 4. Export the single-frame PNG or the pair's JSON. RGB565 samples describe the encoded source, before mirroring. The mean of packed words is a diagnostic value, not a brightness measurement.
