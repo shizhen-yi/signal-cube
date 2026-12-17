@@ -1,0 +1,33 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const playwright=require('playwright-core');
+const root=path.resolve(__dirname,'..');
+const engine=(process.env.BROWSER||process.argv[2]||'chromium').toLowerCase();
+async function trial(browser){
+ const p=await browser.newPage({offline:true,acceptDownloads:true,viewport:{width:1260,height:900}}),errors=[];
+ p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
+ await p.goto(pathToFileURL(path.join(root,'index.html')).href+'?lang=en');
+ assert.equal(await p.getAttribute('html','lang'),'en');
+ await p.waitForFunction(()=>document.querySelector('#frame').textContent==='#0045');
+ await p.click('#pinA');
+ await p.click('#cat');await p.click('#flip');await p.evaluate(()=>{const s=document.querySelector('#scrub');s.value=633;s.dispatchEvent(new Event('input'))});
+ await p.waitForFunction(()=>document.querySelector('#frame').textContent==='#0634');
+ await p.click('#pinB');
+ await p.waitForFunction(()=>document.querySelectorAll('.pin-card').length===2);
+ const cards=await p.locator('.pin-card').allTextContents();
+ assert(cards.some(x=>x.includes('A')&&x.includes('Mars pilot')));assert(cards.some(x=>x.includes('B')&&x.includes('Ginger cat')));
+ assert(cards.every(x=>x.includes('RGB565')));
+ await p.click('#sharePins');
+ const code=await p.inputValue('#pinCode');
+ assert.match(code,/^SC2-[A-Za-z0-9_-]+$/);assert(!code.includes(String.fromCharCode(47)));assert(!code.includes('\\'));
+ await p.click('#clearPins');assert.equal(await p.locator('.pin-card').count(),0);
+ await p.fill('#pinCode',code);await p.click('#applyPins');await p.waitForFunction(()=>document.querySelectorAll('.pin-card').length===2);
+ await p.waitForFunction(()=>document.querySelectorAll('.pin-card canvas').length===2);
+ const [download]=await Promise.all([p.waitForEvent('download'),p.click('#downloadPins')]);
+ const json=JSON.parse(fs.readFileSync(await download.path(),'utf8'));
+ assert.equal(json.format,'Signal Cube A/B compare');assert.equal(json.simulated,true);assert.equal(json.pins.A.character,'pilot');assert.equal(json.pins.B.character,'cat');
+ assert(json.pins.A.raw.sampleRgb565&&json.pins.B.raw.sampleRgb565);assert.deepEqual(errors,[]);
+ await p.close();console.log(`${engine} PASS A/B pins, raw RGB565, pathless SC2 restore, JSON download`);
+}
+(async()=>{const b=await playwright[engine].launch({executablePath:process.env['PW_'+engine.toUpperCase()]});try{await trial(b)}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
