@@ -1,12 +1,27 @@
 # Signal Cube
 
-[Try in your browser](https://shizhen-yi.github.io/shizhen-yi/signal-cube/?lang=en) · [Download the offline HTML](https://github.com/shizhen-yi/signal-cube/releases/latest) · [中文](README.zh-CN.md)
+[中文说明](README.zh-CN.md)
 
-**You see two signal arcs twice. Would you expect the same connection quality?**
+**Two arcs in both frames. Why did the score drop by 22?**
 
-At 7.24 seconds the icon is teal and the score is 77. At 17.60 seconds it turns yellow and the score is 55. The arcs encode reception. The color carries a second signal. Replay either moment and see whether the difference is legible at 240 × 240.
+On a 240 × 240 display, the arcs show reception and the color shows connection quality. Compare two captures from the same simulated sequence. Would you notice the shift from teal to yellow?
 
-![Pixel courier in the host capture viewer](docs/preview.png)
+**[Compare 77 and 55 side by side →](https://shizhen-yi.github.io/shizhen-yi/signal-cube/?lang=en#SC2-eyJ2IjoxLCJwaW5zIjp7IkEiOnsiY2hhcmFjdGVyIjoicGlsb3QiLCJmcmFtZSI6MTgxLCJtaXJyb3IiOmZhbHNlfSwiQiI6eyJjaGFyYWN0ZXIiOiJwaWxvdCIsImZyYW1lIjo0NDAsIm1pcnJvciI6ZmFsc2V9fX0)**
+
+[![Two arcs in each capture. Frame 181 scores 77 at 7.24 seconds. Frame 440 scores 55 at 17.60 seconds.](docs/arcs-en.png)](https://shizhen-yi.github.io/shizhen-yi/signal-cube/?lang=en#SC2-eyJ2IjoxLCJwaW5zIjp7IkEiOnsiY2hhcmFjdGVyIjoicGlsb3QiLCJmcmFtZSI6MTgxLCJtaXJyb3IiOmZhbHNlfSwiQiI6eyJjaGFyYWN0ZXIiOiJwaWxvdCIsImZyYW1lIjo0NDAsIm1pcnJvciI6ZmFsc2V9fX0)
+
+Select either frame to step through its neighbors. Choose **Pin this pair** to inspect the raw RGB565 samples. On a phone, try **1:1 size**. The viewer uses host captures and never reads your network.
+
+<details>
+<summary>Restore the pair offline with this code</summary>
+
+Unzip the [source](https://github.com/shizhen-yi/signal-cube/archive/refs/heads/main.zip), open `index.html` and paste this into **A/B frame pins**. Choose **Restore**.
+
+```text
+SC2-eyJ2IjoxLCJwaW5zIjp7IkEiOnsiY2hhcmFjdGVyIjoicGlsb3QiLCJmcmFtZSI6MTgxLCJtaXJyb3IiOmZhbHNlfSwiQiI6eyJjaGFyYWN0ZXIiOiJwaWxvdCIsImZyYW1lIjo0NDAsIm1pcnJvciI6ZmFsc2V9fX0
+```
+
+</details>
 
 ## Reproduce a frame
 
@@ -25,7 +40,7 @@ The connection states repeat every 32 seconds and are simulated. No Wi-Fi scan, 
 
 ## Run it locally
 
-Open `index.html` directly in a current desktop browser or download `Signal-Cube.html` from the [release](https://github.com/shizhen-yi/signal-cube/releases/latest). The viewer runs without a server, an account or a network connection.
+Open `index.html` directly in a current desktop browser or find the earlier single-file `Signal-Cube.html` on the [release](https://github.com/shizhen-yi/signal-cube/releases/latest). The viewer runs without a server, an account or a network connection.
 
 With Node.js 22 and Python 3.9+ you can check the included data and build the single-file edition.
 

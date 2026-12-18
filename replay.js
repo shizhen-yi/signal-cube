@@ -41,15 +41,19 @@ async function copyReplay(){
   message(local('未能自动复制，请手动复制框中的复现码。|Select and copy the code in the field manually.'));
  }
 }
+const examples={quality:[180,439],offline:[360,633]};
 let pair='quality',pairTicket=0;
 async function compare(){
  const view=++pairTicket,grid=$('compareGrid'),k=key,mirror=flip;
  const quality=pair==='quality';
- const indices=quality?[180,439]:[360,633];
+ const indices=examples[pair];
+ $('pairValue').hidden=true;
+ put('pairNotice','');
+ if(location.protocol==='file:')put('copyPair',local('复制对比码|Copy pair code'));
  $('compareQuality').setAttribute('aria-pressed',String(quality));
  $('compareOffline').setAttribute('aria-pressed',String(!quality));
  put('why',local(quality?
- '两次都是两道弧线。图标由青色转黄，质量分从 77 降至 55。|Both show two arcs. Teal changes to yellow as the quality score drops from 77 to 55.':
+ '两道弧线表示接收强度。看图标的颜色，青色是 77 分，黄色只有 55 分。|Both icons show two arcs of reception. Color tells you quality fell from 77 (teal) to 55 (yellow).':
  '两次都没有弧线。探测时仍在等待结果，蓝色斜杠才表示离线。|Neither shows reception arcs. Probing waits for a reading. The blue slash marks the offline state.'));
  const frag=document.createDocumentFragment();
  grid.setAttribute('aria-busy','true');
@@ -62,9 +66,10 @@ async function compare(){
    const box=document.createElement('button'),canvas=document.createElement('canvas');
    canvas.width=canvas.height=240;
    box.dataset.frame=m.frame;
+   box.style.setProperty('--tone',state[3]);
    const words=document.createElement('span');
-   words.innerHTML=`<small>${n?'B':'A'}　/　${(m.ms/1000).toFixed(2)} s</small><b>${local(state[4])}</b>
-    <span>${m.score} / 100 · ${m.arcs} ${local('道弧线|arcs')}</span>
+   words.innerHTML=`<small>${n?'B':'A'}　/　${(m.ms/1000).toFixed(2)} s</small><strong>${m.score}</strong><b>${local(state[4])}</b>
+    <span>${m.arcs} ${local('道弧线|arcs')}</span>
     <em>${local('跳到此帧|Go to frame')} ↗</em>`;
    box.append(canvas,words);frag.append(box);
    const target=canvas.getContext('2d');
@@ -90,7 +95,7 @@ $('share').onclick=copyReplay;
 $('applyReplay').onclick=()=>restore($('replayInput').value);
 $('replayInput').oninput=()=>message('');
 $('replayInput').onkeydown=e=>{if(e.key==='Enter')restore(e.target.value)};
-addEventListener('hashchange',()=>restore(location.hash));
+
 
 // A/B pins are deliberately small, portable records: no filesystem or URL path is ever stored.
 let pins={A:null,B:null}, pinSerial=0;
@@ -180,6 +185,62 @@ async function downloadPins(){
  const a=document.createElement('a');a.download='signal-cube-ab-compare.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000);pinMessage(local('对照 JSON 已下载。|Compare JSON downloaded.'));
 }
 $('pinA').onclick=()=>pinCurrent('A');$('pinB').onclick=()=>pinCurrent('B');$('clearPins').onclick=()=>{pins={A:null,B:null};$('pinCode').value='';pinMessage('');renderPins()};$('sharePins').onclick=copyPins;$('applyPins').onclick=restorePins;$('downloadPins').onclick=downloadPins;
-renderPins();
-if(!restore(location.hash,false))setup();
+// Start from the exact two decoded frames, without changing the user's pins.
+function examplePair() {
+ const indices=examples[pair];
+ return {A:pinRecord(key,indices[0],flip),B:pinRecord(key,indices[1],flip)};
+}
+function applyPair(code,fromLink=false) {
+ const value=code.length<=600 && decodePins(code);
+ if(!value)return false;
+ const a=value.A,b=value.B;
+ const isExample=a&&b&&a.character===b.character&&a.mirror===b.mirror&&
+   ((a.frame===181&&b.frame===440)||(a.frame===361&&b.frame===634));
+ if(isExample)pair=a.frame===181?'quality':'offline';
+ pins=value;
+ $('pinCode').value=code;
+ play(false);
+ const first=a||b;
+ key=first.character;frame=first.frame-1;flip=first.mirror;
+ setup();
+ pinMessage(local('已从捕获数据还原。|Restored from the capture.'));
+ if(!fromLink||!isExample)document.querySelector('.ab-compare').scrollIntoView({block:'start'});
+ return true;
+}
+function followLink(){
+ if(location.hash.startsWith('#SC2-')){
+   if(applyPair(location.hash.slice(1),true))return true;
+   setup();
+   put('pairNotice',local('无效的对比码。|Invalid pair code.'));
+   return false;
+ }
+ const found=restore(location.hash,false);
+ if(found)document.querySelector('.preview').scrollIntoView({block:'start'});
+ else setup();
+ return found;
+}
+$('restorePair').onclick=()=>applyPair(encodePins(examplePair()));
+$('nativeSize').onclick=()=>{
+ const native=$('compareGrid').classList.toggle('native');
+ $('nativeSize').setAttribute('aria-pressed',String(native));
+};
+$('copyPair').onclick=async()=>{
+ const code=encodePins(examplePair()), online=location.protocol==='https:'||location.protocol==='http:';
+ const dest=new URL(location.pathname,location.href);
+ if(en)dest.searchParams.set('lang','en');
+ dest.hash=code;
+ const field=$('pairValue');
+ field.hidden=false;
+ field.value=online?dest.href:code;
+ try{
+  await navigator.clipboard.writeText(field.value);
+  if(!field.hidden)put('pairNotice',local('已复制|Copied'));
+ }catch{
+  if(field.hidden)return;
+  field.select();
+  put('pairNotice',local('已选中，请手动复制|Selected. Copy manually.'));
+ }
+};
+addEventListener('hashchange',followLink);
+followLink();
 requestAnimationFrame(tick);

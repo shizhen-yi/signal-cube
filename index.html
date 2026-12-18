@@ -8,7 +8,19 @@
 </head><body>
 <header><div><svg viewBox="0 0 36 36" width="36" height="36" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 10 18 2l15 8v16L18 34 3 26Z M3 10l15 8 15-8M18 18v16"/></svg> Signal Cube <small>0.3.0</small></div><button id="lang">English</button></header>
 <main class="signal-deck">
-<div class="heading"><div><h1 data-text="逐帧查看信号变化|Signal replay"></h1><p data-text="两次都是两道弧线，为什么评分差了 22 分？|Two arcs each time. Why did the score drop by 22?"></p></div><div class="switch"><button id="pilot" data-text="火星小信使|Mars pilot"></button><button id="cat" data-text="像素胖橘|Ginger cat"></button></div></div>
+<div class="heading"><div><h1 data-text="格数相同，质量呢？|Same arcs. Same quality?"></h1><p data-text="主机模拟 · 点一帧，查看 240 × 240 原始画面。|Host simulation · Select a frame to inspect the 240 × 240 capture."></p></div><div class="switch"><button id="pilot" data-text="火星小信使|Mars pilot"></button><button id="cat" data-text="像素胖橘|Ginger cat"></button></div></div>
+<section class="compare" id="pair">
+<div class="row"><strong data-text="信号对照|Compare signals"></strong><div class="compareButtons">
+<button id="compareQuality" data-text="同样两道弧线|Two arcs"></button>
+<button id="compareOffline" data-text="都没有弧线|No arcs"></button></div></div>
+<p id="why"></p><div id="compareGrid"></div><div class="pair-tools">
+<button id="nativeSize" aria-pressed="false" data-text="1:1 原尺寸|1:1 size"></button>
+<button id="restorePair" data-text="锁定这两帧 ↓|Pin this pair ↓"></button>
+<button id="copyPair" data-text="复制对比链接|Copy pair link"></button>
+<span id="pairNotice" role="status"></span>
+<a id="compareFeedback" class="compare-feedback" hidden href="https://shizhen-yi.github.io/shizhen-yi/feedback/?project=P08&amp;lang=en" data-text="反馈这次比较 ↗|Tell us about this comparison ↗"></a></div>
+<input id="pairValue" hidden readonly aria-label="对比链接或代码 / Pair link or code">
+</section>
 <div class="layout">
 <section class="preview monitor-bay">
 <div class="screen"><div class="edge"><span><i></i> <span data-text="主机模拟回放|HOST SIMULATION"></span></span><span id="frame"></span></div><div class="signal-readout"><span>SIG</span><i></i><i></i><i></i><i></i><i></i><b id="signalLive">SIM</b></div><canvas width="240" height="240" aria-label="240 × 240 RGB565"></canvas><b id="captureCue" data-text="开始下载|DOWNLOAD STARTED"></b><div class="edge bottom"><span id="view"></span><span>240 × 240 / RGB565</span></div></div>
@@ -28,11 +40,7 @@
 <div id="replayStatus" role="status"></div>
 </section>
 </div>
-<section class="compare">
-<div class="row"><strong data-text="信号对照|Compare signals"></strong><div class="compareButtons">
-<button id="compareQuality" data-text="同样两道弧线|Two arcs"></button>
-<button id="compareOffline" data-text="都没有弧线|No arcs"></button></div></div>
-<p id="why"></p><div id="compareGrid"></div><a id="compareFeedback" class="compare-feedback" hidden href="https://shizhen-yi.github.io/shizhen-yi/feedback/?project=P08&amp;lang=en" data-text="反馈这次比较 ↗|Tell us about this comparison ↗"></a></section>
+
 <section class="ab-compare">
 <div class="row"><strong data-text="A/B 帧收藏对照|A/B frame pins"></strong><div class="ab-actions"><button id="pinA" data-text="锁定 A|Pin A"></button><button id="pinB" data-text="锁定 B|Pin B"></button><button id="clearPins" data-text="清空|Clear"></button></div></div>
 <p id="pinHint" data-text="锁定当前帧（含角色和镜像），再比较原始 RGB565 采样。|Pin the current frame, including character and mirror, then compare raw RGB565 samples."></p>

@@ -1440,13 +1440,13 @@ footer {
     flex-direction: column;
   }
   .layout {
-    order: 1;
+    order: 3;
   }
   .heading {
-    order: 2;
+    order: 1;
   }
   .compare {
-    order: 3;
+    order: 2;
   }
   .ab-compare {
     order: 4;
@@ -1475,4 +1475,50 @@ footer {
   .frame-note {
     font-size: 9px;
   }
+}
+
+/* A pair at native resolution on desktop, side by side on narrow screens. */
+.signal-deck .compare {margin: 0 0 15px}
+.compare .row {display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.compare #compareGrid {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.compare #compareGrid button {display:flex;flex-direction:row;gap:12px;justify-content:center;
+  align-items:center;padding:8px;min-width:0;border-top:2px solid var(--tone)}
+.compare #compareGrid canvas {width:240px;max-width:100%;height:auto;flex:none;
+  image-rendering:pixelated;border-radius:0;aspect-ratio:1}
+.compare #compareGrid button > span {display:grid;gap:5px;min-width:0}
+.compare #compareGrid small {color:#c7d4da;font:13px Menlo,monospace}
+.compare #compareGrid b {color:var(--tone);font-size:16px}
+.compare #compareGrid strong {font:700 41px/1 Menlo,monospace;color:var(--tone)}
+.compare #compareGrid em {margin:4px 0 0;font:13px Menlo,monospace}
+.compare #compareGrid button:hover {border-color:var(--tone)}
+.compare .pair-tools {display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.pair-tools button {font-size:13px;padding:10px 12px}
+#restorePair {background:var(--amber);color:#121618;border-color:var(--amber)}
+#pairNotice {font-size:13px;color:var(--mint)}
+#pairValue {width:100%;min-width:0;margin-top:10px;padding:10px;font:13px Menlo,monospace;color:#cfe4e5;background:#0d1316;border:1px solid #52646b}
+#pairValue[hidden] {display:none}
+#nativeSize[aria-pressed="true"] {background:var(--mint);color:#10161c}
+#nativeSize {display:none}
+.compare #why {font:15px/1.55 system-ui,sans-serif;color:#d4dfe6}
+.compare #compareFeedback {margin:0 0 0 auto;font-size:12px}
+@media (max-width:960px) {
+ .compare #compareGrid button {flex-direction:column;gap:9px;padding:7px}
+ .compare #compareGrid button > span {width:100%;text-align:center;font-size:13px}
+ .compare #compareGrid strong {font-size:32px}
+}
+@media (max-width:665px) {
+ #nativeSize {display:inline-block}
+ .compare #compareGrid.native {grid-template-columns:minmax(0,1fr)}
+ .compare #compareGrid {gap:7px}
+ .compare #compareGrid button {padding:4px 4px 10px}
+ .compare #compareGrid button > span {gap:4px}
+ .compare #compareGrid small,.compare #compareGrid em {font-size:11px}
+ .signal-deck .compare {padding:9px}
+ .pair-tools button {font-size:12px;padding:10px 8px}
+ .compare .pair-tools {gap:7px}
+ .compare #compareFeedback {margin:5px 0}
+}
+@media(max-width:355px) {
+ .compare #compareGrid button > span {font-size:11px}
+ .compare #compareGrid b {font-size:14px}
 }

@@ -1,10 +1,27 @@
-# Signal Cube · 信号小方
+# 信号小方 · Signal Cube
 
-[在线回放](https://shizhen-yi.github.io/shizhen-yi/signal-cube/) · [离线版](https://github.com/shizhen-yi/signal-cube/releases/latest) · [English](README.md)
+[English](README.md)
 
-双击 `index.html` 在浏览器里回放固件 0.3.0 的两套主机捕获。无需设备、安装和网络。浏览器需支持 DecompressionStream。界面可切换中英文。
+**同样两道弧线，为什么差了 22 分？**
 
-![探测与离线的对照帧](docs/pair.png)
+在 240 × 240 的屏幕上，弧线数量表示接收强度，图标颜色表示连接质量。把固件主机模拟的第 181 帧和第 440 帧摆在一起，看看青色变成黄色时，你能不能发现差别。
+
+**[并排看 77 分和 55 分的两帧 →](https://shizhen-yi.github.io/shizhen-yi/signal-cube/#SC2-eyJ2IjoxLCJwaW5zIjp7IkEiOnsiY2hhcmFjdGVyIjoicGlsb3QiLCJmcmFtZSI6MTgxLCJtaXJyb3IiOmZhbHNlfSwiQiI6eyJjaGFyYWN0ZXIiOiJwaWxvdCIsImZyYW1lIjo0NDAsIm1pcnJvciI6ZmFsc2V9fX0)**
+
+[![7.24 秒与 17.60 秒的真实模拟画面。都是两道弧线，评分从 77 降到 55。](docs/arcs-zh.png)](https://shizhen-yi.github.io/shizhen-yi/signal-cube/#SC2-eyJ2IjoxLCJwaW5zIjp7IkEiOnsiY2hhcmFjdGVyIjoicGlsb3QiLCJmcmFtZSI6MTgxLCJtaXJyb3IiOmZhbHNlfSwiQiI6eyJjaGFyYWN0ZXIiOiJwaWxvdCIsImZyYW1lIjo0NDAsIm1pcnJvciI6ZmFsc2V9fX0)
+
+点一张画面逐帧查看，或点 **锁定这两帧** 查看原始 RGB565 采样。手机上可切到 **1:1 原尺寸**。模拟数据来自主机渲染器，页面不读取你的网络。
+
+<details>
+<summary>复制这组对比码，在离线播放器里还原</summary>
+
+下载[最新源码](https://github.com/shizhen-yi/signal-cube/archive/refs/heads/main.zip)并解压，双击 `index.html`，在 A/B 对照区粘贴下面的代码，点“还原”。浏览器需要支持 DecompressionStream。另有[单文件历史版本](https://github.com/shizhen-yi/signal-cube/releases/latest)。
+
+```text
+SC2-eyJ2IjoxLCJwaW5zIjp7IkEiOnsiY2hhcmFjdGVyIjoicGlsb3QiLCJmcmFtZSI6MTgxLCJtaXJyb3IiOmZhbHNlfSwiQiI6eyJjaGFyYWN0ZXIiOiJwaWxvdCIsImZyYW1lIjo0NDAsIm1pcnJvciI6ZmFsc2V9fX0
+```
+
+</details>
 
 ## 试一试
 
