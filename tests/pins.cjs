@@ -10,7 +10,9 @@ async function trial(browser){
  await p.goto(pathToFileURL(path.join(root,'index.html')).href+'?lang=en');
  assert.equal(await p.getAttribute('html','lang'),'en');
  await p.waitForFunction(()=>document.querySelector('#frame').textContent==='#0045');
+ assert(await p.isDisabled('#pinPng'));
  await p.click('#pinA');
+ assert(await p.isDisabled('#pinPng'));
  await p.click('#cat');await p.click('#flip');await p.evaluate(()=>{const s=document.querySelector('#scrub');s.value=633;s.dispatchEvent(new Event('input'))});
  await p.waitForFunction(()=>document.querySelector('#frame').textContent==='#0634');
  await p.click('#pinB');
@@ -18,11 +20,17 @@ async function trial(browser){
  const cards=await p.locator('.pin-card').allTextContents();
  assert(cards.some(x=>x.includes('A')&&x.includes('Mars pilot')));assert(cards.some(x=>x.includes('B')&&x.includes('Ginger cat')));
  assert(cards.every(x=>x.includes('RGB565')));
+ assert.match(await p.textContent('#pinDelta'),/Score -96\s+Arcs -3/);
+ const [png]=await Promise.all([p.waitForEvent('download'),p.click('#pinPng')]);
+ const bytes=fs.readFileSync(await png.path());
+ assert.equal(png.suggestedFilename(),'signal-cube-pilot-45-vs-cat-634-m-en.png');
+ assert.equal(bytes.readUInt32BE(16),576);
+ assert.equal(bytes.readUInt32BE(20),560);
  await p.click('#sharePins');
  const code=await p.inputValue('#pinCode');
  assert.match(code,/^SC2-[A-Za-z0-9_-]+$/);assert(!code.includes(String.fromCharCode(47)));assert(!code.includes('\\'));
  await p.click('#clearPins');assert.equal(await p.locator('.pin-card').count(),0);
- await p.fill('#pinCode',code);await p.click('#applyPins');await p.waitForFunction(()=>document.querySelectorAll('.pin-card').length===2);
+ await p.fill('#pinCode',code);await p.press('#pinCode','Enter');await p.waitForFunction(()=>document.querySelectorAll('.pin-card').length===2);
  await p.waitForFunction(()=>document.querySelectorAll('.pin-card canvas').length===2);
  const [download]=await Promise.all([p.waitForEvent('download'),p.click('#downloadPins')]);
  const json=JSON.parse(fs.readFileSync(await download.path(),'utf8'));

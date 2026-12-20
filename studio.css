@@ -1522,3 +1522,44 @@ footer {
  .compare #compareGrid button > span {font-size:11px}
  .compare #compareGrid b {font-size:14px}
 }
+/* Put the outcome and the image next to the frames they describe. */
+#pairDelta,#pinDelta{white-space:pre-wrap;color:var(--mint);font:600 14px/1.5 Menlo,monospace;letter-spacing:-.03em}
+#pairDelta{margin-right:auto}
+#pinDelta:empty,#pairDelta:empty{display:none}
+#pairPng,#pinPng{background:var(--mint);border-color:var(--mint);color:#0d1519;font-size:14px;font-weight:650;min-height:42px;padding:8px 14px}
+#pairPng:disabled,#pinPng:disabled,#restorePair:disabled,#downloadPins:disabled{cursor:default;color:#a5b5be;background:#182027;border-color:#3e505a}
+#restorePair{background:#182027;color:var(--amber);border-color:#776342}
+#pairNotice:empty{display:none}
+.pin-export,.source-links{display:flex;align-items:center;flex-wrap:wrap;gap:12px;justify-content:space-between}
+.pin-export{margin:14px 0}
+.source-links{border-top:1px solid var(--groove);padding-top:12px;margin-top:12px;justify-content:flex-end;gap:10px 20px}
+.source-links a{font:500 14px/1.45 system-ui,sans-serif;color:#d2e0e3;text-underline-offset:4px}
+.compare .pair-tools button{min-height:42px}
+.compare .pair-tools #compareFeedback{font-size:13px}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+@media (max-width:960px){
+ #pairDelta{width:100%}
+ .source-links{justify-content:flex-start}
+}
+@media (max-width:620px){
+ #pairPng,#pinPng{font-size:13px;padding:9px 11px}
+ .source-links{gap:8px 14px}
+ .source-links a{font-size:13px}
+ .compare .pair-tools #compareFeedback{margin:0}
+ .compare .pair-tools button{min-height:44px}
+}
+@media(max-width:540px){
+ header{gap:6px;font-size:16px}
+ header div{gap:6px;white-space:nowrap}
+ header button{white-space:nowrap;padding:8px;min-height:38px}
+ header small{letter-spacing:.02em}
+ header svg{width:25px;height:25px}
+ .compareButtons{width:100%;gap:8px}
+ .compareButtons button{white-space:nowrap;min-height:40px}
+ #pairDelta{font-size:13px;letter-spacing:-.05em;white-space:normal}
+ .compare .pair-tools{gap:8px}
+ .source-links{gap:8px 12px}
+}
+@media(max-width:365px){
+ header small{display:none}
+}

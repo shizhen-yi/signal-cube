@@ -2,20 +2,26 @@
 
 [English](README.md)
 
-**同样两道弧线，为什么差了 22 分？**
+**同样两道弧线，差了 22 分。一张图能说清吗？**
 
-在 240 × 240 的屏幕上，弧线数量表示接收强度，图标颜色表示连接质量。把固件主机模拟的第 181 帧和第 440 帧摆在一起，看看青色变成黄色时，你能不能发现差别。
+[并排看两帧](https://shizhen-yi.github.io/shizhen-yi/signal-cube/#SC2-eyJ2IjoxLCJwaW5zIjp7IkEiOnsiY2hhcmFjdGVyIjoicGlsb3QiLCJmcmFtZSI6MTgxLCJtaXJyb3IiOmZhbHNlfSwiQiI6eyJjaGFyYWN0ZXIiOiJwaWxvdCIsImZyYW1lIjo0NDAsIm1pcnJvciI6ZmFsc2V9fX0)*) · [下载离线版](https://github.com/shizhen-yi/signal-cube/releases/latest)
 
-**[并排看 77 分和 55 分的两帧 →](https://shizhen-yi.github.io/shizhen-yi/signal-cube/#SC2-eyJ2IjoxLCJwaW5zIjp7IkEiOnsiY2hhcmFjdGVyIjoicGlsb3QiLCJmcmFtZSI6MTgxLCJtaXJyb3IiOmZhbHNlfSwiQiI6eyJjaGFyYWN0ZXIiOiJwaWxvdCIsImZyYW1lIjo0NDAsIm1pcnJvciI6ZmFsc2V9fX0)**
+点 **保存对比图 PNG**。左图 77 分，右图 55 分，接收强度都是两道弧线。图标从青色变成黄色，底部直接列出质量分的变化。
 
-[![7.24 秒与 17.60 秒的真实模拟画面。都是两道弧线，评分从 77 降到 55。](docs/arcs-zh.png)](https://shizhen-yi.github.io/shizhen-yi/signal-cube/#SC2-eyJ2IjoxLCJwaW5zIjp7IkEiOnsiY2hhcmFjdGVyIjoicGlsb3QiLCJmcmFtZSI6MTgxLCJtaXJyb3IiOmZhbHNlfSwiQiI6eyJjaGFyYWN0ZXIiOiJwaWxvdCIsImZyYW1lIjo0NDAsIm1pcnJvciI6ZmFsc2V9fX0)
+[![主机模拟的第 181 帧和第 440 帧。质量分下降 22，两帧接收强度均为两道弧线。](docs/pair-zh.png)](https://shizhen-yi.github.io/shizhen-yi/signal-cube/#SC2-eyJ2IjoxLCJwaW5zIjp7IkEiOnsiY2hhcmFjdGVyIjoicGlsb3QiLCJmcmFtZSI6MTgxLCJtaXJyb3IiOmZhbHNlfSwiQiI6eyJjaGFyYWN0ZXIiOiJwaWxvdCIsImZyYW1lIjo0NDAsIm1pcnJvciI6ZmFsc2V9fX0)*)
 
-点一张画面逐帧查看，或点 **锁定这两帧** 查看原始 RGB565 采样。手机上可切到 **1:1 原尺寸**。模拟数据来自主机渲染器，页面不读取你的网络。
+## 给问题单附上可复现的画面
+
+1. 切到 **都没有弧线**。第 361 帧仍在探测，第 634 帧的蓝色斜杠才表示离线。
+2. 点 **保存对比图 PNG**，两张 240 × 240 画面原尺寸并排，附时间、帧号和分数。再点 **复制对比链接**，让对方可以逐帧查看前后变化。
+3. 想自己选画面，可以锁定 A，换一帧或换角色，再锁定 B。点 **保存已锁定帧 PNG**，也可以下载含原始采样的 JSON。手机上可切到 **1:1 原尺寸** 检查示例。
+
+信号来自主机模拟的固定序列。页面不读取当前网络状态。
 
 <details>
 <summary>复制这组对比码，在离线播放器里还原</summary>
 
-下载[最新源码](https://github.com/shizhen-yi/signal-cube/archive/refs/heads/main.zip)并解压，双击 `index.html`，在 A/B 对照区粘贴下面的代码，点“还原”。浏览器需要支持 DecompressionStream。另有[单文件历史版本](https://github.com/shizhen-yi/signal-cube/releases/latest)。
+下载[最新源码](https://github.com/shizhen-yi/signal-cube/archive/refs/heads/main.zip)并解压，双击 `index.html`，在 A/B 对照区粘贴下面的代码，点“还原”。浏览器需要支持 DecompressionStream。另有[单文件离线版](https://github.com/shizhen-yi/signal-cube/releases/latest)。
 
 ```text
 SC2-eyJ2IjoxLCJwaW5zIjp7IkEiOnsiY2hhcmFjdGVyIjoicGlsb3QiLCJmcmFtZSI6MTgxLCJtaXJyb3IiOmZhbHNlfSwiQiI6eyJjaGFyYWN0ZXIiOiJwaWxvdCIsImZyYW1lIjo0NDAsIm1pcnJvciI6ZmFsc2V9fX0
@@ -40,4 +46,4 @@ SC2-eyJ2IjoxLCJwaW5zIjp7IkEiOnsiY2hhcmFjdGVyIjoicGlsb3QiLCJmcmFtZSI6MTgxLCJtaXJy
 
 把当前帧锁定为 A。切换角色、帧号或镜像，再锁定 B。复制 `SC2-` 开头的对照码，在同版播放器中还原。画面和原始值由本机重新读取。可导出两张画面的 JSON。RGB565 编码值的均值只用来核对数据，不能用于比较亮度。
 
-[反馈试用过程](https://shizhen-yi.github.io/shizhen-yi/feedback/?project=P08) · [构建与验证](README.md#run-it-locally)
+[反馈试用过程](https://shizhen-yi.github.io/shizhen-yi/feedback/?project=P08&task=pair) · [构建与验证](README.md#run-it-locally)

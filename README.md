@@ -2,15 +2,21 @@
 
 [中文说明](README.zh-CN.md)
 
-**Two arcs in both frames. Why did the score drop by 22?**
+**Two arcs, 22 points apart. Can you show the difference in one image?**
 
-On a 240 × 240 display, the arcs show reception and the color shows connection quality. Compare two captures from the same simulated sequence. Would you notice the shift from teal to yellow?
+[Compare the two captures](https://shizhen-yi.github.io/shizhen-yi/signal-cube/en.html#SC2-eyJ2IjoxLCJwaW5zIjp7IkEiOnsiY2hhcmFjdGVyIjoicGlsb3QiLCJmcmFtZSI6MTgxLCJtaXJyb3IiOmZhbHNlfSwiQiI6eyJjaGFyYWN0ZXIiOiJwaWxvdCIsImZyYW1lIjo0NDAsIm1pcnJvciI6ZmFsc2V9fX0)*) · [Get the offline viewer](https://github.com/shizhen-yi/signal-cube/releases/latest)
 
-**[Compare 77 and 55 side by side →](https://shizhen-yi.github.io/shizhen-yi/signal-cube/?lang=en#SC2-eyJ2IjoxLCJwaW5zIjp7IkEiOnsiY2hhcmFjdGVyIjoicGlsb3QiLCJmcmFtZSI6MTgxLCJtaXJyb3IiOmZhbHNlfSwiQiI6eyJjaGFyYWN0ZXIiOiJwaWxvdCIsImZyYW1lIjo0NDAsIm1pcnJvciI6ZmFsc2V9fX0)**
+Use **Save pair PNG**. The first picture shows a simulated quality score of 77. The second scores 55. Both have two reception arcs. The color changes, and the strip at the bottom gives you the difference.
 
-[![Two arcs in each capture. Frame 181 scores 77 at 7.24 seconds. Frame 440 scores 55 at 17.60 seconds.](docs/arcs-en.png)](https://shizhen-yi.github.io/shizhen-yi/signal-cube/?lang=en#SC2-eyJ2IjoxLCJwaW5zIjp7IkEiOnsiY2hhcmFjdGVyIjoicGlsb3QiLCJmcmFtZSI6MTgxLCJtaXJyb3IiOmZhbHNlfSwiQiI6eyJjaGFyYWN0ZXIiOiJwaWxvdCIsImZyYW1lIjo0NDAsIm1pcnJvciI6ZmFsc2V9fX0)
+[![A simulated pilot display at frames 181 and 440. Quality falls by 22 while reception stays at two arcs.](docs/pair-en.png)](https://shizhen-yi.github.io/shizhen-yi/signal-cube/en.html#SC2-eyJ2IjoxLCJwaW5zIjp7IkEiOnsiY2hhcmFjdGVyIjoicGlsb3QiLCJmcmFtZSI6MTgxLCJtaXJyb3IiOmZhbHNlfSwiQiI6eyJjaGFyYWN0ZXIiOiJwaWxvdCIsImZyYW1lIjo0NDAsIm1pcnJvciI6ZmFsc2V9fX0)*)
 
-Select either frame to step through its neighbors. Choose **Pin this pair** to inspect the raw RGB565 samples. On a phone, try **1:1 size**. The viewer uses host captures and never reads your network.
+## Put a reproducible example in a bug report
+
+1. Try **No arcs**. Frame 361 is still probing. At frame 634 a blue slash marks the offline state.
+2. Choose **Save pair PNG** to get both 240 × 240 views at their original pixel size, with times, frame numbers and scores. Use **Copy pair link** so someone else can inspect the surrounding frames.
+3. For a custom pair, pin A, change the frame or character and pin B. **Save pinned PNG** uses those two pins. **Download compare JSON** adds the source samples. On a phone use **1:1 size** to inspect the examples.
+
+Everything is simulated. The viewer runs on recorded host frames and never reads the state of your network.
 
 <details>
 <summary>Restore the pair offline with this code</summary>
@@ -40,7 +46,7 @@ The connection states repeat every 32 seconds and are simulated. No Wi-Fi scan, 
 
 ## Run it locally
 
-Open `index.html` directly in a current desktop browser or find the earlier single-file `Signal-Cube.html` on the [release](https://github.com/shizhen-yi/signal-cube/releases/latest). The viewer runs without a server, an account or a network connection.
+Open `index.html` directly in a current desktop browser or get the single-file `Signal-Cube.html` on the [release](https://github.com/shizhen-yi/signal-cube/releases/latest). The viewer runs without a server, an account or a network connection.
 
 With Node.js 22 and Python 3.9+ you can check the included data and build the single-file edition.
 
@@ -61,4 +67,4 @@ for engine in chromium webkit; do
 done
 ```
 
-[Share a trial](https://shizhen-yi.github.io/shizhen-yi/feedback/?project=P08&lang=en). Which step surprised you? Use fictional examples only.
+[Share a trial](https://shizhen-yi.github.io/shizhen-yi/feedback/?project=P08&task=pair&lang=en). Which step surprised you? Use fictional examples only.

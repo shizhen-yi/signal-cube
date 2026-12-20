@@ -2,7 +2,7 @@
 // Use one-based frame numbers for people and zero-based indices for captures.
 function readReplay(input){
  const s=input.trim();
- const m=/^SC1-(pilot|cat)-([1-9]\d{0,3})-([MN])$/i.exec(s)||
+ const m=/^#?SC1-(pilot|cat)-([1-9]\d{0,3})-([MN])$/i.exec(s)||
   /^#character=(pilot|cat)&frame=([1-9]\d{0,3})&mirror=(0|1)$/.exec(s);
  if(!m)return null;
  const k=m[1].toLowerCase(),n=Number(m[2]);
@@ -42,7 +42,18 @@ async function copyReplay(){
  }
 }
 const examples={quality:[180,439],offline:[360,633]};
-let pair='quality',pairTicket=0;
+let pair='quality',pairTicket=0,readyExample=null;
+function saveReport(value, status) {
+ if (!value?.A?.preview || !value?.B?.preview) return;
+ try {
+  comparison.save(value.A, value.B, en);
+  put(status, local('已请求下载对比图。|Comparison PNG requested.'));
+ } catch {
+  put(status, local('无法生成对比图，请重试。|Could not create the image. Try again.'));
+ }
+}
+$('pairPng').onclick=()=>saveReport(readyExample, 'pairNotice');
+$('pinPng').onclick=()=>saveReport(pins, 'pinStatus');
 async function compare(){
  const view=++pairTicket,grid=$('compareGrid'),k=key,mirror=flip;
  const quality=pair==='quality';
@@ -55,6 +66,11 @@ async function compare(){
  put('why',local(quality?
  '两道弧线表示接收强度。看图标的颜色，青色是 77 分，黄色只有 55 分。|Both icons show two arcs of reception. Color tells you quality fell from 77 (teal) to 55 (yellow).':
  '两次都没有弧线。探测时仍在等待结果，蓝色斜杠才表示离线。|Neither shows reception arcs. Probing waits for a reading. The blue slash marks the offline state.'));
+ readyExample=null;
+ $('pairPng').disabled=true;
+ $('restorePair').disabled=true;
+ put('pairDelta','');
+ const viewPins={};
  const frag=document.createDocumentFragment();
  grid.setAttribute('aria-busy','true');
  grid.replaceChildren();
@@ -71,6 +87,11 @@ async function compare(){
    words.innerHTML=`<small>${n?'B':'A'}　/　${(m.ms/1000).toFixed(2)} s</small><strong>${m.score}</strong><b>${local(state[4])}</b>
     <span>${m.arcs} ${local('道弧线|arcs')}</span>
     <em>${local('跳到此帧|Go to frame')} ↗</em>`;
+   canvas.setAttribute('aria-hidden','true');
+   const slot=n?'B':'A';
+   viewPins[slot]={...pinRecord(k,i,mirror),preview:canvas};
+   box.setAttribute('aria-label',[pinLabel(slot,viewPins[slot]),local(state[4]),
+    m.score+'/100',m.arcs+local(' 道弧线| arcs'),local('跳到此帧|Go to frame')].join(' · '));
    box.append(canvas,words);frag.append(box);
    const target=canvas.getContext('2d');
    paint(chunks[n],i,mirror,target,target.createImageData(240,240));
@@ -80,9 +101,13 @@ async function compare(){
    };
   }
   grid.replaceChildren(frag);
+  readyExample=viewPins;
+  put('pairDelta',comparison.deltaText(viewPins.A,viewPins.B,en));
+  $('pairPng').disabled=false;
+  $('restorePair').disabled=false;
   const feedback=$('compareFeedback');
   feedback.hidden=false;
-  feedback.href='https://shizhen-yi.github.io/shizhen-yi/feedback/?project=P08'+(en?'&lang=en':'');
+  feedback.href='https://shizhen-yi.github.io/shizhen-yi/feedback/?project=P08&task=pair'+(en?'&lang=en':'');
  }catch{
   if(view===pairTicket)grid.textContent=local('读取对照帧失败|Unable to read these frames');
  }finally{
@@ -131,7 +156,7 @@ function pinRecordForShare(p){
 }
 function decodePins(code){
  try{
-  const s=code.trim();if(!/^SC2-[A-Za-z0-9_-]+$/.test(s))return null;
+  const s=code.trim().replace(/^#/,'');if(s.length>600||!/^SC2-[A-Za-z0-9_-]+$/.test(s))return null;
   const payload=s.slice(4),raw=payload.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-payload.length%4)%4);
   const o=JSON.parse(decodeURIComponent(escape(atob(raw))));
   if(o.v!==1||!o.pins)return null;
@@ -146,6 +171,9 @@ function decodePins(code){
 function pinLabel(slot,p){return `${slot} · ${local(p.character==='pilot'?'火星小信使|Mars pilot':'像素胖橘|Ginger cat')} #${p.frame}${p.mirror?' · '+local('镜像|mirror'):''}`}
 async function renderPins(){
  const serial=++pinSerial,grid=$('pinGrid');grid.replaceChildren();grid.setAttribute('aria-busy','false');
+ $('pinPng').disabled=true;
+ $('downloadPins').disabled=true;
+ put('pinDelta','');
  const active=Object.entries(pins).filter(([,p])=>p);
  if(!active.length){const e=document.createElement('div');e.className='pin-empty';e.textContent=local('还没有锁定帧|No pinned frames yet');grid.append(e);return}
  grid.setAttribute('aria-busy','true');
@@ -153,6 +181,13 @@ async function renderPins(){
   const records=await Promise.all(active.map(async([slot,p])=>[slot,await enrichPin(p)]));
   if(serial!==pinSerial)return;
   pins=Object.fromEntries(records);
+  $('downloadPins').disabled=false;
+  if(pins.A&&pins.B){
+   put('pinDelta',comparison.deltaText(pins.A,pins.B,en));
+   $('pinPng').disabled=false;
+  }else{
+   put('pinDelta',local('再锁定一帧即可保存对比图。|Pin the other frame to save a comparison PNG.'));
+  }
   for(const [slot,p] of records){
    const card=document.createElement('article');card.className='pin-card';
    const title=document.createElement('h3');title.textContent=pinLabel(slot,p);
@@ -163,6 +198,7 @@ async function renderPins(){
    spec.append(caption,details);
    const reading=document.createElement('div');
    reading.textContent=(p.ms/1000).toFixed(2)+'s  ·  '+p.score+'/100 · '+p.arcs+local(' 道弧线| arcs');
+   p.preview.setAttribute('aria-label',title.textContent+' · '+local(states.find(s=>p.ms%32000<s[0])[4]));
    card.append(title,p.preview,reading,go,spec);grid.append(card);
   }
  }catch{if(serial===pinSerial)pinMessage(local('读取原始采样失败|Unable to read raw samples'))}
@@ -173,14 +209,15 @@ function pinCurrent(slot){
 }
 async function copyPins(){
  if(!pins.A&&!pins.B){pinMessage(local('请先锁定 A 或 B。|Pin A or B first.'));return}
- await renderPins();const code=encodePins(pins);$('pinCode').value=code;
+ const code=encodePins(pins);$('pinCode').value=code;
  try{await navigator.clipboard.writeText(code);pinMessage(local('A/B 分享码已复制。|A/B share code copied.'))}
  catch{$('pinCode').select();pinMessage(local('无法自动复制，请手动复制。|Copy the selected code manually.'))}
 }
+$('pinCode').onkeydown=e=>{if(e.key==='Enter')restorePins()};
 function restorePins(){const value=decodePins($('pinCode').value);if(!value){pinMessage(local('无效的 A/B 分享码。|Invalid A/B share code.'));return}pins=value;pinMessage(local('A/B 帧已还原。|A/B frames restored.'));renderPins()}
 async function downloadPins(){
  if(!pins.A&&!pins.B){pinMessage(local('请先锁定 A 或 B。|Pin A or B first.'));return}
- await renderPins();
+ if ($('downloadPins').disabled) return;
  const payload={format:'Signal Cube A/B compare',version:1,source:'Signal Cube 0.3.0 / host capture',simulated:true,pins:Object.fromEntries(Object.entries(pins).map(([k,p])=>[k,p?pinRecordForShare(p):null]))};
  const a=document.createElement('a');a.download='signal-cube-ab-compare.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000);pinMessage(local('对照 JSON 已下载。|Compare JSON downloaded.'));
 }
@@ -204,7 +241,10 @@ function applyPair(code,fromLink=false) {
  key=first.character;frame=first.frame-1;flip=first.mirror;
  setup();
  pinMessage(local('已从捕获数据还原。|Restored from the capture.'));
- if(!fromLink||!isExample)document.querySelector('.ab-compare').scrollIntoView({block:'start'});
+ if(!fromLink||!isExample){
+  $('pinHeading').focus({preventScroll:true});
+  document.querySelector('.ab-compare').scrollIntoView({block:'start'});
+ }
  return true;
 }
 function followLink(){

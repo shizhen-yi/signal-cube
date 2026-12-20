@@ -4,22 +4,25 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
 <title>信号小方 · Signal Cube</title>
 <link rel="stylesheet" href="studio.css">
-<script defer src="captures.js"></script><script defer src="studio.js"></script><script defer src="replay.js"></script>
+<script defer src="captures.js"></script><script defer src="studio.js"></script><script defer src="comparison.js"></script><script defer src="replay.js"></script>
 </head><body>
 <header><div><svg viewBox="0 0 36 36" width="36" height="36" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 10 18 2l15 8v16L18 34 3 26Z M3 10l15 8 15-8M18 18v16"/></svg> Signal Cube <small>0.3.0</small></div><button id="lang">English</button></header>
 <main class="signal-deck">
-<div class="heading"><div><h1 data-text="格数相同，质量呢？|Same arcs. Same quality?"></h1><p data-text="主机模拟 · 点一帧，查看 240 × 240 原始画面。|Host simulation · Select a frame to inspect the 240 × 240 capture."></p></div><div class="switch"><button id="pilot" data-text="火星小信使|Mars pilot"></button><button id="cat" data-text="像素胖橘|Ginger cat"></button></div></div>
+<div class="heading"><div><h1 data-text="格数相同，质量呢？|Same arcs. Same quality?"></h1><p data-text="模拟信号 · 选一组画面，看分数和弧线变化，保存对比图。|Simulated signals · Choose a pair, check the scores and save a PNG."></p></div><div class="switch"><button id="pilot" data-text="火星小信使|Mars pilot"></button><button id="cat" data-text="像素胖橘|Ginger cat"></button></div></div>
 <section class="compare" id="pair">
 <div class="row"><strong data-text="信号对照|Compare signals"></strong><div class="compareButtons">
 <button id="compareQuality" data-text="同样两道弧线|Two arcs"></button>
 <button id="compareOffline" data-text="都没有弧线|No arcs"></button></div></div>
 <p id="why"></p><div id="compareGrid"></div><div class="pair-tools">
+<output id="pairDelta"></output>
+<button id="pairPng" disabled data-text="保存对比图 PNG|Save pair PNG"></button>
 <button id="nativeSize" aria-pressed="false" data-text="1:1 原尺寸|1:1 size"></button>
 <button id="restorePair" data-text="锁定这两帧 ↓|Pin this pair ↓"></button>
 <button id="copyPair" data-text="复制对比链接|Copy pair link"></button>
 <span id="pairNotice" role="status"></span>
 <a id="compareFeedback" class="compare-feedback" hidden href="https://shizhen-yi.github.io/shizhen-yi/feedback/?project=P08&amp;lang=en" data-text="反馈这次比较 ↗|Tell us about this comparison ↗"></a></div>
 <input id="pairValue" hidden readonly aria-label="对比链接或代码 / Pair link or code">
+<div class="source-links"><a href="https://github.com/shizhen-yi/signal-cube/releases/latest" data-text="下载离线版|Download offline viewer"></a><a href="https://github.com/shizhen-yi/signal-cube" data-text="查看 GitHub 源码 ↗|Source on GitHub ↗"></a></div>
 </section>
 <div class="layout">
 <section class="preview monitor-bay">
@@ -42,10 +45,11 @@
 </div>
 
 <section class="ab-compare">
-<div class="row"><strong data-text="A/B 帧收藏对照|A/B frame pins"></strong><div class="ab-actions"><button id="pinA" data-text="锁定 A|Pin A"></button><button id="pinB" data-text="锁定 B|Pin B"></button><button id="clearPins" data-text="清空|Clear"></button></div></div>
-<p id="pinHint" data-text="锁定当前帧（含角色和镜像），再比较原始 RGB565 采样。|Pin the current frame, including character and mirror, then compare raw RGB565 samples."></p>
+<div class="row"><strong id="pinHeading" tabindex="-1" data-text="A/B 帧收藏对照|A/B frame pins"></strong><div class="ab-actions"><button id="pinA" data-text="锁定 A|Pin A"></button><button id="pinB" data-text="锁定 B|Pin B"></button><button id="clearPins" data-text="清空|Clear"></button></div></div>
+<p id="pinHint" data-text="锁定 A，换一帧，再锁定 B。保存对比图，或下载含原始 RGB565 采样的 JSON。|Pin A, change the frame and pin B. Save the image or download JSON with the original RGB565 samples."></p>
 <div id="pinGrid"><div class="pin-empty" data-text="还没有锁定帧|No pinned frames yet"></div></div>
-<div class="replay pin-replay"><button id="sharePins" data-text="复制 A/B 分享码|Copy A/B code"></button><input id="pinCode" aria-label="A/B 分享码 / A/B share code" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="600" placeholder="SC2-..."><button id="applyPins" data-text="还原|Restore"></button><button id="downloadPins" data-text="下载对照 JSON|Download compare JSON"></button></div>
+<div class="pin-export"><output id="pinDelta"></output><button id="pinPng" disabled data-text="保存已锁定帧 PNG|Save pinned PNG"></button></div>
+<div class="replay pin-replay"><button id="sharePins" data-text="复制 A/B 分享码|Copy A/B code"></button><input id="pinCode" aria-label="A/B 分享码 / A/B share code" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="600" placeholder="SC2-..."><button id="applyPins" data-text="还原|Restore"></button><button id="downloadPins" disabled data-text="下载对照 JSON|Download compare JSON"></button></div>
 <div id="pinStatus" role="status"></div>
 </section>
 <section class="actions"><div class="row"><strong data-text="动作索引|Motion index"></strong><small id="total"></small></div><div id="clips"></div></section>

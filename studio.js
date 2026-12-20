@@ -26,6 +26,7 @@ async function openChunk(k,num){
    if(buf.byteLength!==frameBytes*25)throw Error('Invalid capture size');
    return new DataView(buf);
  });
+ inflating.catch(()=>{if(bytes.get(id)===inflating)bytes.delete(id)});
  bytes.set(id,inflating);
  if(bytes.size>4)bytes.delete(bytes.keys().next().value);
  return inflating;
@@ -66,6 +67,9 @@ function display(k,i,mirror){
  put('wide',m.projectedWidthPx===null?local('已出画|Offscreen'):m.projectedWidthPx+' px');put('faces',m.faces);put('dist',m.distanceInFocalLengths.toFixed(2)+' ƒ');
  indicate('chips',index);indicate('clips',k==='pilot'?clip:index);
  $('scrub').value=i;
+ const description=local('第 '+m.frame+' 帧|Frame '+m.frame)+' · '+(m.ms/1000).toFixed(2)+' s · '+local(s[4])+' · '+$('score').textContent;
+ $('scrub').setAttribute('aria-valuetext',description);
+ ctx.canvas.setAttribute('aria-label',local('模拟画面|Simulated capture')+' · '+description);
 }
 let request=0;
 async function render(){
@@ -76,6 +80,7 @@ async function render(){
    paint(data,i,m);display(k,i,m);
    if(playing&&i%25>=17)openChunk(k,(sec+1)%captures[k].parts.length).catch(()=>{});
  }catch(err){
+   if(serial!==request)return;
    play(false);put('hint',local('帧读取失败，请用新版浏览器并检查 captures.js。|Cannot read frames. Check captures.js and use a current browser.'));
    console.error(err);
  }
@@ -103,9 +108,13 @@ function button(parent,label,index,go,color){
 }
 function setup(){
  document.documentElement.lang=en?'en':'zh-CN';
+ document.title=en?'Signal Cube · Simulated signal replay':'信号小方 · Signal Cube';
  document.querySelectorAll('[data-text]').forEach(el=>el.textContent=local(el.dataset.text));
  put('lang',en?'中文':'English');
- const feedback=$('compareFeedback'); if(feedback)feedback.href='https://shizhen-yi.github.io/shizhen-yi/feedback/?project=P08'+(en?'&lang=en':'');
+ $('scrub').setAttribute('aria-label',local('选择帧|Select frame'));
+ $('nativeSize').setAttribute('aria-label',local('1:1 原尺寸，按 240 像素显示|1:1 size, show captures at 240 pixels'));
+ $('flip').setAttribute('aria-label',local('镜像，水平翻转画面|Mirror the capture horizontally'));
+ const feedback=$('compareFeedback'); if(feedback)feedback.href='https://shizhen-yi.github.io/shizhen-yi/feedback/?project=P08&task=pair'+(en?'&lang=en':'');
  for(const k of ['cat','pilot'])$(k).setAttribute('aria-pressed',String(k===key));
  $('flip').setAttribute('aria-pressed',String(flip));
  $('scrub').max=captures[key].trace.length-1;
